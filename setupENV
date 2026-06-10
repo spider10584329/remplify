@@ -1,0 +1,17 @@
+# Database Configuration
+DATABASE_URL="mysql://root:@localhost:3306/remplify"
+
+# JWT Secret (change this to a secure random string in production)
+JWT_SECRET="your-super-secret-jwt-key-change-this-in-production"
+
+# Next.js
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+PULSEPOINT_PROJECT_ID=24
+
+
+SMS_SMTP_HOST=mail.ncmail.nc
+SMS_SMTP_PORT=465
+SMS_SMTP_SECURE=true
+SMS_SMTP_USER=noreply@clinotag.com
+SMS_SMTP_PASS=Mention+Dissuader91*
+SMS_GATEWAY_ADDRESS=sms@clinotag.com

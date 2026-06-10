@@ -1,0 +1,328 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                Int              @id @default(autoincrement())
+  manager_id        Int?
+  username          String           @unique(map: "username") @db.VarChar(255)
+  password          String           @db.VarChar(255)
+  isActive          Int?             @default(0) @db.TinyInt
+  passwordRequest   String?          @db.VarChar(255)
+  isPasswordRequest Int?             @default(0) @db.TinyInt
+  profile           AgentProfile?
+  attachments       AgentProfileAttachment[]
+  jobBids           JobBid[]
+  companyEmployee   CompanyEmployee?
+  selectedOffers    JobOffer[]       @relation("SelectedOffer")
+  missions          AgentMission[]
+  notifications     AgentNotification[]
+  jobOfferInvitations JobOfferInvitation[]
+
+  @@map("users")
+}
+
+/// Personal and professional information linked to a subscriber in `users`.
+model AgentProfile {
+  id                  Int      @id @default(autoincrement())
+  user_id             Int      @unique
+  last_name           String?  @db.VarChar(255)
+  first_name          String?  @db.VarChar(255)
+  email               String?  @db.VarChar(255)
+  phone               String?  @db.VarChar(50)
+  avatar_base64       String?  @db.LongText
+  avatar_mime_type    String?  @db.VarChar(100)
+  address_number      String?  @db.VarChar(50)
+  address_street      String?  @db.VarChar(255)
+  address_city        String?  @db.VarChar(255)
+  address_postal_code String?  @db.VarChar(20)
+  address_country     String?  @db.VarChar(100)
+  bank_iban           String?  @db.VarChar(64)
+  bank_bic            String?  @db.VarChar(32)
+  situation           String?  @default("temporary_worker") @db.VarChar(100)
+  training_name       String?  @db.VarChar(255)
+  has_degree          Boolean? @default(true)
+  notification_prefs  Json?
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("agent_profiles")
+}
+
+/// Official company employee record (HR), separate from the login `users` account.
+model CompanyEmployee {
+  id             Int         @id @default(autoincrement())
+  manager_id     Int
+  user_id        Int?        @unique
+  manager_job_id Int?
+  job_listing    String?     @db.VarChar(255)
+  created_at     DateTime    @default(now())
+  updated_at     DateTime    @updatedAt
+
+  user                User?                  @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  managerJob          ManagerJob?            @relation(fields: [manager_job_id], references: [id], onDelete: SetNull)
+  profile             CompanyEmployeeProfile?
+  attendanceRecords   AttendanceRecord[]
+  absencesCovered     Substitution[]         @relation("AbsentEmployee")
+  substituteShifts    Substitution[]         @relation("SubstituteEmployee")
+
+  @@index([manager_id])
+  @@map("company_employees")
+}
+
+/// Profile for an official company employee (mirrors agent profile fields).
+model CompanyEmployeeProfile {
+  id                  Int      @id @default(autoincrement())
+  employee_id         Int      @unique
+  last_name           String?  @db.VarChar(255)
+  first_name          String?  @db.VarChar(255)
+  email               String?  @db.VarChar(255)
+  phone               String?  @db.VarChar(50)
+  avatar_base64       String?  @db.LongText
+  avatar_mime_type    String?  @db.VarChar(100)
+  address_number      String?  @db.VarChar(50)
+  address_street      String?  @db.VarChar(255)
+  address_city        String?  @db.VarChar(255)
+  address_postal_code String?  @db.VarChar(20)
+  address_country     String?  @db.VarChar(100)
+  bank_iban           String?  @db.VarChar(64)
+  bank_bic            String?  @db.VarChar(32)
+  situation           String?  @default("temporary_worker") @db.VarChar(100)
+  training_name       String?  @db.VarChar(255)
+  has_degree          Boolean? @default(true)
+  notification_prefs  Json?
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+
+  employee CompanyEmployee @relation(fields: [employee_id], references: [id], onDelete: Cascade)
+
+  @@map("company_employee_profiles")
+}
+
+/// Project file registry for identity documents, diplomas, etc.
+model AgentProfileAttachment {
+  id             Int      @id @default(autoincrement())
+  user_id        Int
+  category       String   @db.VarChar(50)
+  file_name      String   @db.VarChar(255)
+  mime_type      String   @db.VarChar(100)
+  content_base64 String   @db.LongText
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, category])
+  @@index([user_id])
+  @@map("agent_profile_attachments")
+}
+
+/// Establishment registered by a manager for their company (offers / filters).
+model ManagerEstablishment {
+  id         Int              @id @default(autoincrement())
+  manager_id Int
+  name       String           @db.VarChar(255)
+  created_at DateTime         @default(now())
+  updated_at DateTime         @updatedAt
+  services   ManagerService[]
+
+  @@unique([manager_id, name])
+  @@index([manager_id])
+  @@map("manager_establishments")
+}
+
+/// Service unit under an establishment.
+model ManagerService {
+  id               Int                  @id @default(autoincrement())
+  manager_id       Int
+  establishment_id Int
+  name             String               @db.VarChar(255)
+  created_at       DateTime             @default(now())
+  updated_at       DateTime             @updatedAt
+  establishment    ManagerEstablishment @relation(fields: [establishment_id], references: [id], onDelete: Cascade)
+  jobs             ManagerJob[]
+
+  @@unique([establishment_id, name])
+  @@index([manager_id])
+  @@map("manager_services")
+}
+
+/// Job role under a service.
+model ManagerJob {
+  id         Int            @id @default(autoincrement())
+  manager_id Int
+  service_id Int
+  name       String         @db.VarChar(255)
+  created_at DateTime       @default(now())
+  updated_at DateTime       @updatedAt
+  service    ManagerService @relation(fields: [service_id], references: [id], onDelete: Cascade)
+  employees  CompanyEmployee[]
+
+  @@unique([service_id, name])
+  @@index([manager_id])
+  @@map("manager_jobs")
+}
+
+/// Job opening posted by an administrator for their company.
+model JobOffer {
+  id               Int            @id @default(autoincrement())
+  manager_id       Int
+  establishment    String         @db.VarChar(255)
+  service          String         @db.VarChar(255)
+  job_title        String         @db.VarChar(255)
+  period_start     DateTime       @db.Date
+  period_end       DateTime       @db.Date
+  shift            String?        @db.VarChar(50)
+  description      String?        @db.Text
+  weekly_schedule  Json?
+  status           String         @default("open") @db.VarChar(50)
+  visibility       String         @default("public") @db.VarChar(50)
+  is_urgent        Boolean        @default(false)
+  selected_user_id Int?
+  created_at       DateTime       @default(now())
+  updated_at       DateTime       @updatedAt
+  bids             JobBid[]
+  invitations      JobOfferInvitation[]
+  substitutions    Substitution[]
+  missions         AgentMission[]
+  selectedUser     User?          @relation("SelectedOffer", fields: [selected_user_id], references: [id], onDelete: SetNull)
+
+  @@index([manager_id])
+  @@index([status])
+  @@map("job_offers")
+}
+
+/// Agent application (bid) on a job offer.
+model JobBid {
+  id         Int      @id @default(autoincrement())
+  offer_id   Int
+  user_id    Int
+  message    String?  @db.Text
+  status     String   @default("pending") @db.VarChar(50)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  offer      JobOffer @relation(fields: [offer_id], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([offer_id, user_id])
+  @@index([offer_id])
+  @@map("job_bids")
+}
+
+/// Direct invitation from a manager to apply for a job offer (before or after posting).
+model JobOfferInvitation {
+  id           Int       @id @default(autoincrement())
+  offer_id     Int
+  user_id      Int
+  manager_id   Int
+  message      String?   @db.Text
+  status       String    @default("pending") @db.VarChar(50)
+  bid_id       Int?
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+  responded_at DateTime?
+
+  offer JobOffer @relation(fields: [offer_id], references: [id], onDelete: Cascade)
+  user  User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([offer_id, user_id])
+  @@index([manager_id])
+  @@index([user_id, status])
+  @@map("job_offer_invitations")
+}
+
+/// Daily attendance for a company employee.
+model AttendanceRecord {
+  id          Int             @id @default(autoincrement())
+  manager_id  Int
+  employee_id Int
+  date        DateTime        @db.Date
+  status      String          @default("present") @db.VarChar(50)
+  notes       String?         @db.VarChar(500)
+  created_at  DateTime        @default(now())
+  updated_at  DateTime        @updatedAt
+  employee    CompanyEmployee @relation(fields: [employee_id], references: [id], onDelete: Cascade)
+
+  @@unique([employee_id, date])
+  @@index([manager_id, date])
+  @@map("attendance_records")
+}
+
+/// Replacement assignment when a company employee is absent.
+model Substitution {
+  id                     Int             @id @default(autoincrement())
+  manager_id             Int
+  absent_employee_id     Int
+  substitute_employee_id Int
+  date                   DateTime        @db.Date
+  reason                 String?         @db.VarChar(500)
+  offer_id               Int?
+  status                 String          @default("planned") @db.VarChar(50)
+  created_at             DateTime        @default(now())
+  updated_at             DateTime        @updatedAt
+  absentEmployee         CompanyEmployee @relation("AbsentEmployee", fields: [absent_employee_id], references: [id], onDelete: Cascade)
+  substituteEmployee     CompanyEmployee @relation("SubstituteEmployee", fields: [substitute_employee_id], references: [id], onDelete: Cascade)
+  offer                  JobOffer?       @relation(fields: [offer_id], references: [id], onDelete: SetNull)
+
+  @@index([manager_id, date])
+  @@map("substitutions")
+}
+
+/// Scheduled work slot for a selected agent on a filled job offer.
+model AgentMission {
+  id           Int      @id @default(autoincrement())
+  offer_id     Int
+  user_id      Int
+  manager_id   Int
+  mission_date DateTime @db.Date
+  start_hour   Int
+  end_hour     Int
+  status       String   @default("pending") @db.VarChar(50)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  offer        JobOffer @relation(fields: [offer_id], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([offer_id, user_id, mission_date])
+  @@index([user_id, mission_date])
+  @@index([manager_id])
+  @@map("agent_missions")
+}
+
+/// In-app notification for an agent (email/SMS/app delivery logged separately).
+model AgentNotification {
+  id         Int       @id @default(autoincrement())
+  user_id    Int
+  type       String    @db.VarChar(50)
+  title      String    @db.VarChar(255)
+  body       String    @db.Text
+  payload    Json?
+  read_at    DateTime?
+  created_at DateTime  @default(now())
+  user       User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+
+  @@index([user_id, read_at])
+  @@map("agent_notifications")
+}
+
+/// Delivery attempt for a notification channel (email, sms, app).
+model NotificationDelivery {
+  id              Int               @id @default(autoincrement())
+  notification_id Int
+  channel         String            @db.VarChar(20)
+  status          String            @default("sent") @db.VarChar(50)
+  detail          String?           @db.VarChar(500)
+  created_at      DateTime          @default(now())
+  notification    AgentNotification @relation(fields: [notification_id], references: [id], onDelete: Cascade)
+
+  @@index([notification_id])
+  @@map("notification_deliveries")
+}

@@ -1,0 +1,16 @@
+import { NextRequest } from 'next/server';
+import { verifyToken } from '@/lib/auth';
+
+export function getAuthenticatedAgentId(request: NextRequest): number | null {
+  const token = request.cookies.get('token')?.value;
+  if (!token) {
+    return null;
+  }
+
+  const decoded = verifyToken(token);
+  if (!decoded || decoded.role !== 'agent') {
+    return null;
+  }
+
+  return decoded.userId;
+}
