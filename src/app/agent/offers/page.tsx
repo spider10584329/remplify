@@ -379,7 +379,7 @@ export default function AgentOffersPage() {
 
       {/* Filters */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
           <FilterLabel>Period</FilterLabel>
           <PeriodRangeField
             startDate={periodStart}
@@ -391,7 +391,7 @@ export default function AgentOffersPage() {
             textFieldSx={selectFieldSx}
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
           <FilterLabel help>Establishment</FilterLabel>
           <TextField
             select
@@ -426,7 +426,7 @@ export default function AgentOffersPage() {
             ))}
           </TextField>
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
           <FilterLabel help>Service</FilterLabel>
           <TextField
             select
@@ -461,7 +461,7 @@ export default function AgentOffersPage() {
             ))}
           </TextField>
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
           <FilterLabel>Job</FilterLabel>
           <TextField
             select
@@ -495,7 +495,7 @@ export default function AgentOffersPage() {
             ))}
           </TextField>
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
           <FilterLabel>Day/night shift</FilterLabel>
           <TextField
             select
@@ -508,7 +508,7 @@ export default function AgentOffersPage() {
               renderValue: (value) => (
                 <Stack direction="row" alignItems="center" spacing={1}>
                   <NightsStayOutlinedIcon fontSize="small" color="action" />
-                  <span>{value === 'all' ? 'All' : value}</span>
+                  <span>{value === 'all' ? 'All' : String(value)}</span>
                 </Stack>
               ),
             }}
@@ -518,7 +518,7 @@ export default function AgentOffersPage() {
             <MenuItem value="night">Night</MenuItem>
           </TextField>
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
           <FilterLabel>Status</FilterLabel>
           <TextField
             select
@@ -531,7 +531,7 @@ export default function AgentOffersPage() {
               renderValue: (value) => (
                 <Stack direction="row" alignItems="center" spacing={1}>
                   <FolderOutlinedIcon fontSize="small" color="action" />
-                  <span>{value === 'all' ? 'All' : value}</span>
+                  <span>{value === 'all' ? 'All' : String(value)}</span>
                 </Stack>
               ),
             }}
@@ -541,7 +541,7 @@ export default function AgentOffersPage() {
             <MenuItem value="applied">Applied</MenuItem>
           </TextField>
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
           <FilterLabel>Derogation from working hours</FilterLabel>
           <TextField
             select
@@ -554,7 +554,7 @@ export default function AgentOffersPage() {
               renderValue: (value) => (
                 <Stack direction="row" alignItems="center" spacing={1}>
                   <WarningAmberOutlinedIcon fontSize="small" color="action" />
-                  <span style={{ textTransform: 'capitalize' }}>{value}</span>
+                  <span style={{ textTransform: 'capitalize' }}>{String(value)}</span>
                 </Stack>
               ),
             }}

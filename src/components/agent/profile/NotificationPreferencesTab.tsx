@@ -111,7 +111,10 @@ export function NotificationPreferencesTab() {
 
   useEffect(() => {
     if (!loading && Object.keys(profile.notificationPrefs).length > 0) {
-      setSelections({ ...buildDefaultSelections(), ...profile.notificationPrefs });
+      setSelections({
+        ...buildDefaultSelections(),
+        ...(profile.notificationPrefs as Record<string, Channel[]>),
+      });
     }
   }, [loading, profile.notificationPrefs]);
 

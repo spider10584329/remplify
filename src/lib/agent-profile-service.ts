@@ -34,7 +34,7 @@ export async function upsertAgentProfile(
   userId: number,
   payload: AgentProfileUpdatePayload
 ): Promise<AgentProfileData> {
-  const profileData: Prisma.AgentProfileUncheckedCreateInput = {};
+  const profileData: Partial<Prisma.AgentProfileUncheckedCreateInput> = {};
 
   if (payload.contact) {
     profileData.last_name = payload.contact.lastName.trim() || null;

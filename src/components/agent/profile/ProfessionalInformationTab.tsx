@@ -22,8 +22,8 @@ export function ProfessionalInformationTab() {
   const trainingCourseCount = getTrainingCourseCount(profile.training);
   const trainingComplete = isTrainingComplete(profile.training);
 
-  const handleSaveTraining = (training: typeof profile.training) =>
-    saveProfile({
+  const handleSaveTraining = async (training: typeof profile.training) => {
+    await saveProfile({
       training: {
         trainingName: training.trainingName,
         hasDegree: training.hasDegree,
@@ -31,6 +31,7 @@ export function ProfessionalInformationTab() {
         diplomaFile: training.diplomaFile ?? undefined,
       },
     });
+  };
 
   if (loading) {
     return (

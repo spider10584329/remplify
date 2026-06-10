@@ -153,7 +153,7 @@ export default function AdminPage() {
         <>
           <Grid container spacing={3} sx={{ mb: 4 }}>
             {statsCards.map((stat) => (
-              <Grid item xs={12} sm={6} md={4} key={stat.title}>
+              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={stat.title}>
                 <Card
                   component={Link}
                   href={stat.href}

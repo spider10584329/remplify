@@ -379,7 +379,7 @@ function HomeContent() {
                         sx={{ 
                           mt: 1, 
                           p: 0.5, 
-                          bgcolor: 'info.lighter' || 'rgba(68, 68, 70, 0.08)',
+                          bgcolor: 'rgba(68, 68, 70, 0.08)',
                           borderRadius: 1,
                           
                         }}

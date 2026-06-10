@@ -111,14 +111,20 @@ export function PersonalInformationTab() {
     };
   }, [avatarPreviewUrl]);
 
-  const handleSaveContact = (values: ContactFormValues) => saveProfile({ contact: values });
+  const handleSaveContact = async (values: ContactFormValues) => {
+    await saveProfile({ contact: values });
+  };
 
-  const handleSaveMailing = (mailing: typeof profile.mailing) => saveProfile({ mailing });
+  const handleSaveMailing = async (mailing: typeof profile.mailing) => {
+    await saveProfile({ mailing });
+  };
 
-  const handleSaveBank = (bank: typeof profile.bank) => saveProfile({ bank });
+  const handleSaveBank = async (bank: typeof profile.bank) => {
+    await saveProfile({ bank });
+  };
 
-  const handleSaveIdentity = (identity: typeof profile.identity) =>
-    saveProfile({
+  const handleSaveIdentity = async (identity: typeof profile.identity) => {
+    await saveProfile({
       identity: {
         frontFileName: identity.frontFileName,
         backFileName: identity.backFileName,
@@ -126,6 +132,7 @@ export function PersonalInformationTab() {
         backFile: identity.backFile ?? undefined,
       },
     });
+  };
 
   const handleAvatarSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];

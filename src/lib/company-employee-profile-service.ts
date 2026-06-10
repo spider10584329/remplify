@@ -18,7 +18,7 @@ export async function upsertCompanyEmployeeProfile(
   employeeId: number,
   payload: AgentProfileUpdatePayload
 ) {
-  const profileData: Prisma.CompanyEmployeeProfileUncheckedCreateInput = {};
+  const profileData: Partial<Prisma.CompanyEmployeeProfileUncheckedCreateInput> = {};
 
   if (payload.contact) {
     profileData.first_name = payload.contact.firstName.trim() || null;
@@ -149,6 +149,7 @@ export async function syncCompanyProfileToAgentUser(userId: number, employeeId: 
     training: {
       trainingName: companyProfile.training_name ?? '',
       hasDegree: companyProfile.has_degree ?? true,
+      diplomaFileName: null,
     },
     notificationPrefs:
       companyProfile.notification_prefs && typeof companyProfile.notification_prefs === 'object'

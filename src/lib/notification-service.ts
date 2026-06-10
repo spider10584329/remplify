@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getMergedNotificationPrefs } from '@/lib/agent-profile-completion';
 import { emptyAgentProfile } from '@/lib/agent-profile-types';
@@ -355,7 +356,7 @@ export async function sendAgentNotification(params: SendParams) {
       type: params.type,
       title: params.title,
       body: params.body,
-      payload: params.payload ?? undefined,
+      payload: (params.payload ?? undefined) as Prisma.InputJsonValue | undefined,
     },
   });
 

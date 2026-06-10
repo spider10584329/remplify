@@ -36,6 +36,7 @@ const profileSchema = z.object({
     .object({
       trainingName: z.string(),
       hasDegree: z.boolean(),
+      diplomaFileName: z.string().nullable(),
     })
     .optional(),
 });
